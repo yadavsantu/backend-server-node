@@ -48,10 +48,14 @@
 
 // // run with `node index.js`
 
-
+require('dotenv').config();
 const express = require('express');
 const app = express()
-const port = 3000
+const port = process.env.PORT;
+const indexRoutes=require('./routes/index.route')
+const connectDB=require('./config/db');
+app.use(express.json());
+
 
 app.get('/', (req, res) => {
   res.send('Hello from server!')
@@ -65,13 +69,21 @@ app.get('/about',(req,res)=>{
 
 })
 
-app.listen(port, (err) => {
-  if(err){
-    console.log("error starting server")
-  }
-  else{
-    console.log(`Server  listening on port ${port}`)
+app.use('/api',indexRoutes)
 
+async function startServer() {
+  try {
+    await connectDB();
+    app.listen(port,()=>{
+      
+      console.log(`Server is running on http://localhost:${port}`)
+    })
+    
+  } catch (error) {
+    console.erro('Failed to start server.',error.message)
+    process.exit(1);
+    
   }
   
-})
+}
+startServer();
